@@ -119,6 +119,8 @@ class InitialState(Step):
             target='windStress.ncep_1958-2000avg.interp3600x2431.151106.nc',
             database='initial_condition_database')
 
+        config = self.config
+
         if initial_condition == 'WOA23':
             self.add_input_file(
                 filename='woa23.nc',
@@ -135,15 +137,45 @@ class InitialState(Step):
                 database='initial_condition_database')
         else:
             # EN4_1900
-            self.add_input_file(
-                filename='temperature.nc',
-                target='PotentialTemperature.100levels.Levitus.'
-                       'EN4_1900estimate.200813.nc',
-                database='initial_condition_database')
-            self.add_input_file(
-                filename='salinity.nc',
-                target='Salinity.100levels.Levitus.EN4_1900estimate.200813.nc',
-                database='initial_condition_database')
+            en4_source = config.get('global_ocean', 'en4_source',
+                                    fallback='database').strip().lower()
+
+            if en4_source == 'database':
+                self.add_input_file(
+                    filename='temperature.nc',
+                    target='PotentialTemperature.100levels.Levitus.'
+                           'EN4_1900estimate.200813.nc',
+                    database='initial_condition_database')
+                self.add_input_file(
+                    filename='salinity.nc',
+                    target='Salinity.100levels.Levitus.'
+                           'EN4_1900estimate.200813.nc',
+                    database='initial_condition_database')
+            elif en4_source == 'custom':
+                temp_filename = config.get('global_ocean',
+                                           'en4_temperature_filename')
+                salt_filename = config.get('global_ocean',
+                                           'en4_salinity_filename')
+
+                for field_name, filename in [('temperature', temp_filename),
+                                             ('salinity', salt_filename)]:
+                    if filename == 'autodetect':
+                        raise ValueError(
+                            f'global_ocean:{field_name} path must be set '
+                            'when global_ocean:en4_source = custom')
+
+                temp_filename = os.path.normpath(os.path.join(
+                    self.test_case.work_dir, temp_filename))
+                salt_filename = os.path.normpath(os.path.join(
+                    self.test_case.work_dir, salt_filename))
+
+                self.add_input_file(filename='temperature.nc',
+                                    work_dir_target=temp_filename)
+                self.add_input_file(filename='salinity.nc',
+                                    work_dir_target=salt_filename)
+            else:
+                raise ValueError("global_ocean:en4_source must be 'database' "
+                                 "or 'custom'")
 
         mesh_path = self.mesh.get_cull_mesh_path()
 

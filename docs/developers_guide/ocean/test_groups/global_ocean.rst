@@ -23,6 +23,12 @@ some for shared parameters and streams for forward runs (``namelist.forward``
 and ``streams.forward``), and one specific to meshes with ice-shelf cavities
 (``namelist.wisc``).
 
+For ``EN4_1900`` initial conditions, ``initial_state`` supports two input
+sources controlled by config options in ``[global_ocean]``: ``en4_source =
+database`` (default behavior using inputdata files) and ``en4_source =
+custom`` (using ``en4_temperature_filename`` and
+``en4_salinity_filename``).
+
 .. _dev_ocean_global_ocean_metadata:
 
 metadata

@@ -51,3 +51,18 @@ across continents.  The fields are then remapped to a cubed-sphere grid at
 ~10 km (ne300) resolution for easier remapping to MPAS meshes.  This testcase
 is provided mainly for developers to update the salinity restoring data and is
 not intended for users, so we do not provide full documentation here.
+
+create_en4_ic
+-------------
+The ``ocean/utility/create_en4_ic`` test case creates EN4-based temperature
+and salinity files for use as MPAS-Ocean initial-condition inputs.  It can use
+either a local EN4 January file or download one from a configured URL,
+producing ``temperature.nc`` and ``salinity.nc`` in the format expected by the
+``EN4_1900`` global-ocean initialization option.
+
+extrap_en4
+----------
+The ``ocean/utility/extrap_en4`` test case is used to extrapolate EN4
+temperature and salinity into ice-shelf cavities and coastal regions, then
+into land, grounded ice and below bathymetry.  This case mirrors
+``ocean/utility/extrap_woa`` but uses EN4 source fields.

@@ -114,6 +114,16 @@ Note that meshes and test cases may modify these options, as noted below.
     # whether to update PIO tasks and stride
     init_update_pio = True
 
+   # EN4 data source for EN4_1900 initial conditions
+   #  * database: use standard inputdata files
+   #  * custom: use user-provided files from the paths below
+   en4_source = database
+
+   # Paths used only when en4_source = custom. Paths can be absolute or
+   # relative to the init test case work directory.
+   en4_temperature_filename = autodetect
+   en4_salinity_filename = autodetect
+
     ## config options related to the forward steps
     # number of threads
     forward_threads = 1

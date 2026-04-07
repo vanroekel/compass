@@ -154,3 +154,45 @@ The class :py:class:`compass.ocean.tests.utility.create_salin_restoring.Remap`
 defines a step to remap the extrapolated data to a cubed-sphere grid at ne300
 (~10 km) resolution. The cubed-sphere grid is much more favorable to remapping
 to MPAS meshes, particularly at the poles and with significant smoothing.
+
+create_en4_ic
+-------------
+The class :py:class:`compass.ocean.tests.utility.create_en4_ic.CreateEn4Ic`
+defines a test case for creating EN4-based initial-condition source files for
+MPAS-Ocean.
+
+create
+~~~~~~
+
+The class :py:class:`compass.ocean.tests.utility.create_en4_ic.Create` defines
+a step that reads an EN4 January analysis file from either a local path or a
+configured URL.  The step writes ``temperature.nc`` and ``salinity.nc`` with
+``TEMP``/``SALT`` variables and ``depth_t``/``t_lat``/``t_lon`` dimensions and
+coordinate names, matching the namelist options used by
+``global_ocean`` initialization with ``EN4_1900``.
+
+extrap_en4
+----------
+The class :py:class:`compass.ocean.tests.utility.extrap_en4.ExtrapEn4`
+defines a test case for extrapolating EN4 data into ice-shelf cavities and
+coastal regions, then into land, grounded ice and below bathymetry.
+
+remap_topography
+~~~~~~~~~~~~~~~~
+
+The class :py:class:`compass.ocean.tests.utility.extrap_en4.RemapTopography`
+defines a step for conservatively remapping the standard topography dataset
+from the bathymetry database to the EN4 tracer grid.  The remapped bathymetry
+and ocean mask are used to control where extrapolation can occur in the first
+phase of filling missing data.
+
+extrap_step
+~~~~~~~~~~~
+
+The class :py:class:`compass.ocean.tests.utility.extrap_en4.ExtrapStep`
+defines a step that extrapolates EN4 ``TEMP`` and ``SALT`` in four stages,
+using the same strategy as WOA extrapolation: horizontal extrapolation only in
+ocean/cavity regions, vertical fill within those regions, horizontal fill into
+land/grounded ice, and final vertical fill.  The step writes dated extrapolated
+temperature and salinity files intended for later publication to the initial
+condition database.
