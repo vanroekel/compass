@@ -35,7 +35,8 @@ class GlobalOcean(TestGroup):
                         include_rk4=True,
                         include_regression=True,
                         include_phc=True,
-                        include_en4_1900=True)
+                        include_en4_1900=True,
+                        include_en4_1950=True)
 
         # for other meshes, we do fewer tests
         self._add_tests(mesh_names=['QU', 'Icos', 'QUwISC', 'IcoswISC'])
@@ -67,7 +68,8 @@ class GlobalOcean(TestGroup):
     def _add_tests(self, mesh_names, high_res_topography=True,
                    include_rk4=False,
                    include_regression=False, include_phc=False,
-                   include_en4_1900=False, mali_ais_topo=None):
+                   include_en4_1900=False, include_en4_1950=False,
+                   mali_ais_topo=None):
         """ Add test cases for the given mesh(es) """
 
         default_ic = 'WOA23'
@@ -148,6 +150,8 @@ class GlobalOcean(TestGroup):
                 initial_conditions.append('PHC')
             if include_en4_1900:
                 initial_conditions.append('EN4_1900')
+            if include_en4_1950:
+                initial_conditions.append('EN4_1950')
 
             for initial_condition in initial_conditions:
                 # additional initial conditions (if any)

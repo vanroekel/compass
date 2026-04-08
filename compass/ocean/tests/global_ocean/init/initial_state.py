@@ -27,7 +27,7 @@ class InitialState(Step):
     mesh : compass.ocean.tests.global_ocean.mesh.mesh.MeshStep
         The step for creating the mesh
 
-    initial_condition : {'WOA23', 'PHC', 'EN4_1900'}
+    initial_condition : {'WOA23', 'PHC', 'EN4_1900', 'EN4_1950'}
         The initial condition dataset to use
 
     adjustment_fraction : float
@@ -48,7 +48,7 @@ class InitialState(Step):
         mesh : compass.ocean.tests.global_ocean.mesh.Mesh
             The test case that creates the mesh used by this test case
 
-        initial_condition : {'WOA23', 'PHC', 'EN4_1900'}
+        initial_condition : {'WOA23', 'PHC', 'EN4_1900', 'EN4_1950'}
             The initial condition dataset to use
 
         culled_topo_path : str, optional
@@ -64,7 +64,7 @@ class InitialState(Step):
             The fraction of the way through iterative ssh adjustment for this
             step
         """
-        if initial_condition not in ['WOA23', 'PHC', 'EN4_1900']:
+        if initial_condition not in ['WOA23', 'PHC', 'EN4_1900', 'EN4_1950']:
             raise ValueError(f'Unknown initial_condition {initial_condition}')
 
         super().__init__(test_case=test_case, name=name, subdir=subdir)
@@ -136,33 +136,36 @@ class InitialState(Step):
                 target='Salinity.01.filled.60levels.PHC.151106.nc',
                 database='initial_condition_database')
         else:
-            # EN4_1900
-            en4_source = config.get('global_ocean', 'en4_source',
+            # EN4-based climatologies from different reference periods
+            en4_period = initial_condition.split('_')[-1]
+            source_option = f'en4_{en4_period}_source'
+            temp_option = f'en4_{en4_period}_temperature_filename'
+            salt_option = f'en4_{en4_period}_salinity_filename'
+
+            en4_source = config.get('global_ocean', source_option,
                                     fallback='database').strip().lower()
 
             if en4_source == 'database':
                 self.add_input_file(
                     filename='temperature.nc',
                     target='PotentialTemperature.100levels.Levitus.'
-                           'EN4_1900estimate.200813.nc',
+                           f'EN4_{en4_period}estimate.200813.nc',
                     database='initial_condition_database')
                 self.add_input_file(
                     filename='salinity.nc',
                     target='Salinity.100levels.Levitus.'
-                           'EN4_1900estimate.200813.nc',
+                           f'EN4_{en4_period}estimate.200813.nc',
                     database='initial_condition_database')
             elif en4_source == 'custom':
-                temp_filename = config.get('global_ocean',
-                                           'en4_temperature_filename')
-                salt_filename = config.get('global_ocean',
-                                           'en4_salinity_filename')
+                temp_filename = config.get('global_ocean', temp_option)
+                salt_filename = config.get('global_ocean', salt_option)
 
                 for field_name, filename in [('temperature', temp_filename),
                                              ('salinity', salt_filename)]:
                     if filename == 'autodetect':
                         raise ValueError(
                             f'global_ocean:{field_name} path must be set '
-                            'when global_ocean:en4_source = custom')
+                            f'when global_ocean:{source_option} = custom')
 
                 temp_filename = os.path.normpath(os.path.join(
                     self.test_case.work_dir, temp_filename))
@@ -174,8 +177,9 @@ class InitialState(Step):
                 self.add_input_file(filename='salinity.nc',
                                     work_dir_target=salt_filename)
             else:
-                raise ValueError("global_ocean:en4_source must be 'database' "
-                                 "or 'custom'")
+                raise ValueError(
+                    f"global_ocean:{source_option} must be 'database' or "
+                    "'custom'")
 
         mesh_path = self.mesh.get_cull_mesh_path()
 
