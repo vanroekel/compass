@@ -113,7 +113,10 @@ class RemapTopography(Step):
 
         # Avoid HDF5 file-locking failures on some shared filesystems.
         os.environ.setdefault('HDF5_USE_FILE_LOCKING', 'FALSE')
-        remapper.use_tmp = True
+
+        # Write SCRIP files to cwd instead of /tmp so multi-node MPI
+        # jobs can access them on the shared filesystem.
+        remapper.use_tmp = False
 
         try:
             logger.info(

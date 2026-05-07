@@ -68,7 +68,7 @@ class GlobalOcean(TestGroup):
     def _add_tests(self, mesh_names, high_res_topography=True,
                    include_rk4=False,
                    include_regression=False, include_phc=False,
-                   include_en4_1900=False, include_en4_1950=False,
+                   include_en4_1900=False, include_en4_1950=True,
                    mali_ais_topo=None):
         """ Add test cases for the given mesh(es) """
 

@@ -119,7 +119,7 @@ class InitialState(Step):
             target='windStress.ncep_1958-2000avg.interp3600x2431.151106.nc',
             database='initial_condition_database')
 
-        config = self.config
+        config = test_case.config
 
         if initial_condition == 'WOA23':
             self.add_input_file(
@@ -142,20 +142,38 @@ class InitialState(Step):
             temp_option = f'en4_{en4_period}_temperature_filename'
             salt_option = f'en4_{en4_period}_salinity_filename'
 
-            en4_source = config.get('global_ocean', source_option,
-                                    fallback='database').strip().lower()
+            if config.has_option('global_ocean', source_option):
+                en4_source = config.get('global_ocean',
+                                        source_option).strip().lower()
+            else:
+                en4_source = 'database'
 
             if en4_source == 'database':
-                self.add_input_file(
-                    filename='temperature.nc',
-                    target='PotentialTemperature.100levels.Levitus.'
-                           f'EN4_{en4_period}estimate.200813.nc',
-                    database='initial_condition_database')
-                self.add_input_file(
-                    filename='salinity.nc',
-                    target='Salinity.100levels.Levitus.'
-                           f'EN4_{en4_period}estimate.200813.nc',
-                    database='initial_condition_database')
+                if en4_period == '1950':
+                    en4_1950_path = '/pscratch/sd/l/lvroekel/' \
+                                    'extrap_en4_new/ocean/utility/' \
+                                    'extrap_en4/extrap'
+                    self.add_input_file(
+                        filename='temperature.nc',
+                        target=os.path.join(
+                            en4_1950_path,
+                            'temperature.extrap.20260413.nc'))
+                    self.add_input_file(
+                        filename='salinity.nc',
+                        target=os.path.join(
+                            en4_1950_path,
+                            'salinity.extrap.20260413.nc'))
+                else:
+                    self.add_input_file(
+                        filename='temperature.nc',
+                        target='PotentialTemperature.100levels.Levitus.'
+                               f'EN4_{en4_period}estimate.200813.nc',
+                        database='initial_condition_database')
+                    self.add_input_file(
+                        filename='salinity.nc',
+                        target='Salinity.100levels.Levitus.'
+                               f'EN4_{en4_period}estimate.200813.nc',
+                        database='initial_condition_database')
             elif en4_source == 'custom':
                 temp_filename = config.get('global_ocean', temp_option)
                 salt_filename = config.get('global_ocean', salt_option)
